@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="FitTrack E2E" xmlns="http://www.topografix.com/GPX/1/1">
+  <trk>
+    <name>E2E Test Activity</name>
+    <trkseg>
+      <trkpt lat="52.52" lon="13.405"><ele>34</ele><time>2024-01-01T10:00:00Z</time></trkpt>
+      <trkpt lat="52.521" lon="13.406"><ele>35</ele><time>2024-01-01T10:05:00Z</time></trkpt>
+      <trkpt lat="52.522" lon="13.407"><ele>36</ele><time>2024-01-01T10:10:00Z</time></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

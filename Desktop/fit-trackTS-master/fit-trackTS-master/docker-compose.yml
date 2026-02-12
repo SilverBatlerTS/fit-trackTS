@@ -1,0 +1,88 @@
+services:
+  postgres:
+    image: pgrouting/pgrouting:16-3.5-4.0
+    # pgRouting-enabled Postgres image (ensures CREATE EXTENSION pgrouting works out of the box)
+    container_name: fit-track-postgres
+    environment:
+      POSTGRES_USER: fittrack
+      POSTGRES_PASSWORD: fittrack_dev_password
+      POSTGRES_DB: fittrack
+      PGDATA: /var/lib/postgresql/data/pgdata
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+      - ./scripts:/scripts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fittrack -d fittrack"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - fit-track-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: fit-track-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - fit-track-network
+
+  osm2pgsql:
+    image: iboates/osm2pgsql:latest
+    container_name: fit-track-osm2pgsql
+    volumes:
+      - ./data/osm:/data
+    networks:
+      - fit-track-network
+    profiles:
+      - tools
+    # Usage: docker compose --profile tools run --rm osm2pgsql -c "osm2pgsql --create --slim --hstore --cache 2000 --database fittrack --username fittrack --host postgres --port 5432 /data/berlin-latest.osm.pbf"
+
+  app:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: fit-track-api
+    environment:
+      - DB_HOST=postgres
+      - DB_PORT=5432
+      - DB_USER=fittrack
+      - DB_PASSWORD=fittrack_dev_password
+      - DB_NAME=fittrack
+      - DB_SSLMODE=disable
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production}
+      - JWT_REFRESH_SECRET=${JWT_REFRESH_SECRET:-change-me-in-production}
+      - ENV=development
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      # Mount only uploads directory; don't override /app which contains the binary
+      - ./data/uploads:/app/uploads
+    networks:
+      - fit-track-network
+    command: /app/api
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  fit-track-network:
+    driver: bridge

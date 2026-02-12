@@ -1,0 +1,120 @@
+-- Synthetic Routing Data Generator for Testing
+-- Creates realistic but local routing network for Berlin area
+
+-- Clear existing data
+DELETE FROM routing_edges WHERE id > 0;
+DELETE FROM routing_vertices WHERE id > 0;
+
+-- Reset sequences
+ALTER SEQUENCE routing_vertices_id_seq RESTART WITH 1;
+ALTER SEQUENCE routing_edges_id_seq RESTART WITH 1;
+
+-- ============================================================================
+-- VERTICES - Create a grid of vertices around Berlin (52.52°N, 13.40°E)
+-- ============================================================================
+
+-- Central area: 52.5°N to 52.54°N, 13.3°E to 13.45°E
+-- Create a 5x5 grid of vertices
+
+INSERT INTO routing_vertices (osm_id, the_geom) VALUES
+-- Row 1 (North latitude 52.54)
+(1001, ST_PointZ(13.30, 52.54, 0)),
+(1002, ST_PointZ(13.35, 52.54, 0)),
+(1003, ST_PointZ(13.40, 52.54, 0)),
+(1004, ST_PointZ(13.45, 52.54, 0)),
+
+-- Row 2 (latitude 52.52)
+(1005, ST_PointZ(13.30, 52.52, 0)),
+(1006, ST_PointZ(13.35, 52.52, 0)),
+(1007, ST_PointZ(13.40, 52.52, 0)),
+(1008, ST_PointZ(13.45, 52.52, 0)),
+
+-- Row 3 (latitude 52.50)
+(1009, ST_PointZ(13.30, 52.50, 0)),
+(1010, ST_PointZ(13.35, 52.50, 0)),
+(1011, ST_PointZ(13.40, 52.50, 0)),
+(1012, ST_PointZ(13.45, 52.50, 0)),
+
+-- Row 4 (latitude 52.48)
+(1013, ST_PointZ(13.30, 52.48, 0)),
+(1014, ST_PointZ(13.35, 52.48, 0)),
+(1015, ST_PointZ(13.40, 52.48, 0)),
+(1016, ST_PointZ(13.45, 52.48, 0));
+
+-- ============================================================================
+-- EDGES - Create street connections between vertices
+-- ============================================================================
+
+-- South-North connections (vertical streets)
+-- Street 1: 13.30°E
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1001, 1005, 2.2, 'Straße 1 Nord', 'residential', 'asphalt', 50, ST_LineStringZ(13.30, 52.54, 0, 13.30, 52.52, 0), 5),
+(1005, 1009, 2.2, 'Straße 1 Süd', 'residential', 'asphalt', 50, ST_LineStringZ(13.30, 52.52, 0, 13.30, 52.50, 0), 8),
+(1009, 1013, 2.2, 'Straße 1 Süd', 'residential', 'asphalt', 50, ST_LineStringZ(13.30, 52.50, 0, 13.30, 52.48, 0), 3);
+
+-- Street 2: 13.35°E
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1002, 1006, 2.2, 'Straße 2 Nord', 'residential', 'asphalt', 50, ST_LineStringZ(13.35, 52.54, 0, 13.35, 52.52, 0), 12),
+(1006, 1010, 2.2, 'Straße 2 Süd', 'residential', 'asphalt', 50, ST_LineStringZ(13.35, 52.52, 0, 13.35, 52.50, 0), 15),
+(1010, 1014, 2.2, 'Straße 2 Süd', 'residential', 'asphalt', 50, ST_LineStringZ(13.35, 52.50, 0, 13.35, 52.48, 0), 10);
+
+-- Street 3: 13.40°E (Main street)
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1003, 1007, 2.2, 'Hauptstraße Nord', 'primary', 'asphalt', 60, ST_LineStringZ(13.40, 52.54, 0, 13.40, 52.52, 0), 45),
+(1007, 1011, 2.2, 'Hauptstraße Mitte', 'primary', 'asphalt', 60, ST_LineStringZ(13.40, 52.52, 0, 13.40, 52.50, 0), 50),
+(1011, 1015, 2.2, 'Hauptstraße Süd', 'primary', 'asphalt', 60, ST_LineStringZ(13.40, 52.50, 0, 13.40, 52.48, 0), 40);
+
+-- Street 4: 13.45°E
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1004, 1008, 2.2, 'Straße 4 Nord', 'residential', 'asphalt', 50, ST_LineStringZ(13.45, 52.54, 0, 13.45, 52.52, 0), 6),
+(1008, 1012, 2.2, 'Straße 4 Süd', 'residential', 'asphalt', 50, ST_LineStringZ(13.45, 52.52, 0, 13.45, 52.50, 0), 9),
+(1012, 1016, 2.2, 'Straße 4 Süd', 'residential', 'asphalt', 50, ST_LineStringZ(13.45, 52.50, 0, 13.45, 52.48, 0), 4);
+
+-- East-West connections (horizontal streets)
+-- Street A: 52.54°N
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1001, 1002, 5.0, 'Boulevard Nord A', 'secondary', 'asphalt', 60, ST_LineStringZ(13.30, 52.54, 0, 13.35, 52.54, 0), 20),
+(1002, 1003, 5.0, 'Boulevard Nord B', 'secondary', 'asphalt', 60, ST_LineStringZ(13.35, 52.54, 0, 13.40, 52.54, 0), 22),
+(1003, 1004, 5.0, 'Boulevard Nord C', 'secondary', 'asphalt', 60, ST_LineStringZ(13.40, 52.54, 0, 13.45, 52.54, 0), 18);
+
+-- Street B: 52.52°N (Main east-west)
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1005, 1006, 5.0, 'Hauptallee West', 'primary', 'asphalt', 60, ST_LineStringZ(13.30, 52.52, 0, 13.35, 52.52, 0), 35),
+(1006, 1007, 5.0, 'Hauptallee Mitte', 'primary', 'asphalt', 60, ST_LineStringZ(13.35, 52.52, 0, 13.40, 52.52, 0), 42),
+(1007, 1008, 5.0, 'Hauptallee Ost', 'primary', 'asphalt', 60, ST_LineStringZ(13.40, 52.52, 0, 13.45, 52.52, 0), 38);
+
+-- Street C: 52.50°N
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1009, 1010, 5.0, 'Allee Süd A', 'secondary', 'asphalt', 50, ST_LineStringZ(13.30, 52.50, 0, 13.35, 52.50, 0), 25),
+(1010, 1011, 5.0, 'Allee Süd B', 'secondary', 'asphalt', 50, ST_LineStringZ(13.35, 52.50, 0, 13.40, 52.50, 0), 28),
+(1011, 1012, 5.0, 'Allee Süd C', 'secondary', 'asphalt', 50, ST_LineStringZ(13.40, 52.50, 0, 13.45, 52.50, 0), 23);
+
+-- Street D: 52.48°N (South)
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1013, 1014, 5.0, 'Straße Süd A', 'residential', 'asphalt', 50, ST_LineStringZ(13.30, 52.48, 0, 13.35, 52.48, 0), 7),
+(1014, 1015, 5.0, 'Straße Süd B', 'residential', 'asphalt', 50, ST_LineStringZ(13.35, 52.48, 0, 13.40, 52.48, 0), 11),
+(1015, 1016, 5.0, 'Straße Süd C', 'residential', 'asphalt', 50, ST_LineStringZ(13.40, 52.48, 0, 13.45, 52.48, 0), 9);
+
+-- Add some diagonal/urban connections
+INSERT INTO routing_edges (source, target, cost, name, highway, surface, maxspeed, geom, popularity_score) VALUES
+(1006, 1009, 2.8, 'Querstraße 1', 'tertiary', 'asphalt', 40, ST_LineStringZ(13.35, 52.52, 0, 13.30, 52.50, 0), 16),
+(1007, 1010, 2.8, 'Querstraße 2', 'tertiary', 'asphalt', 40, ST_LineStringZ(13.40, 52.52, 0, 13.35, 52.50, 0), 19),
+(1008, 1011, 2.8, 'Querstraße 3', 'tertiary', 'asphalt', 40, ST_LineStringZ(13.45, 52.52, 0, 13.40, 52.50, 0), 14);
+
+SELECT 'Synthetic routing data created successfully!' AS status;
+SELECT COUNT(*) AS vertices FROM routing_vertices;
+SELECT COUNT(*) AS edges FROM routing_edges;
+
+-- Generate some statistics
+SELECT 
+    'High popularity (>30)' as category, COUNT(*) as edge_count, 
+    AVG(popularity_score) as avg_popularity
+FROM routing_edges WHERE popularity_score > 30
+UNION ALL
+SELECT 
+    'Medium popularity (10-30)', COUNT(*), AVG(popularity_score)
+FROM routing_edges WHERE popularity_score >= 10 AND popularity_score <= 30
+UNION ALL
+SELECT 
+    'Low popularity (<10)', COUNT(*), AVG(popularity_score)
+FROM routing_edges WHERE popularity_score < 10;

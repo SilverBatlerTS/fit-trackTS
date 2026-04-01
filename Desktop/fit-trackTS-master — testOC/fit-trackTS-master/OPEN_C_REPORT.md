@@ -48,21 +48,27 @@
 **Исправлено:**
 - Добавлена проверка `parsed` на nil в `ConvertToActivity` (исправлен баг)
 
+### 6. pkg/jwt/jwt.go
+**Добавлено:**
+- Тесты для всех функций пакета jwt
+- Покрытие увеличено с 0% до 90.5%
+
 ## Статистика покрытия
 
 | Пакет | До | После |
 |-------|-----|-------|
 | pkg/geospatial | 61.3% | 91.7% |
-| pkg/parser | 61.7% | 61.7% |
-| pkg/jwt | 0% | 0% |
+| pkg/parser | 54.1% | 61.7% |
+| pkg/jwt | 0% | 90.5% |
 | internal/service | 37.2% | 37.2% |
 
 ## Git коммиты
 1. `[spatial] Refactor geospatial: remove dead code, unify haversine, add Point.IsValid()`
 2. `[spatial] Add tests for geometry_sql.go and mvt_encode.go`
+3. `[jwt] Add comprehensive unit tests (coverage 0% → 90.5%)`
 
 ## Следующие шаги
-- [ ] Рефакторинг pkg/jwt (покрытие 0%)
+- [x] Рефакторинг pkg/jwt (покрытие 90.5%)
 - [ ] Рефакторинг internal/service (покрытие 37.2%)
 - [ ] Рефакторинг internal/repository
 - [ ] Рефакторинг internal/handler

@@ -47,26 +47,25 @@ Redis (кэширование MVT-тайлов, rate-limiting)
 ## Текущий техдолг
 
 1. **Map matching не работает**: `matchSinglePoint` — заглушка, не реализован поиск ближайшего ребра и проекция.
-2. **Низкое покрытие parser**: 54.1%, нужно дополнить тесты.
-3. **Низкое покрытие service**: 37.2%, нужно дополнить тесты.
-4. **MVT-кодирование упрощено**: `EncodeGeoFeature` — заглушка, не полная спецификация MVT.
-5. **Нет интеграционных тестов без Docker**: Тесты с testcontainers требуют Docker.
+2. **Низкое покрытие service**: 37.2%, нужно дополнить тесты.
+3. **MVT-кодирование упрощено**: `EncodeGeoFeature` — заглушка, не полная спецификация MVT.
+4. **Нет интеграционных тестов без Docker**: Тесты с testcontainers требуют Docker.
 
 ## Глобальный план (Топ-5 приоритетных модулей)
 
-1. **pkg/parser** — покрытие 54.1%, нужно дополнить тесты.
-2. **internal/service/mapmatching_service.go** — нужно реализовать `matchSinglePoint`.
-3. **internal/service/activity_service.go** — покрытие 37.2%, нужно дополнить тесты.
-4. **internal/repository/routing_repository.go** — проверить реализацию `IncrementPopularityScoreBatch`.
-5. **pkg/jwt** — покрытие 0%, нужно написать тесты.
+1. **internal/service/mapmatching_service.go** — нужно реализовать `matchSinglePoint`.
+2. **internal/service/activity_service.go** — покрытие 37.2%, нужно дополнить тесты.
+3. **internal/repository/routing_repository.go** — проверить реализацию `IncrementPopularityScoreBatch`.
+4. **pkg/jwt** — покрытие 0%, нужно написать тесты.
+5. **internal/handler** — проверить тесты (E2E, интеграционные).
 
 ## Статус
 
 - **Git LF**: Настроен (`core.autocrlf false`, `core.eol lf`).
-- **Текущая ветка**: `refactor/geospatial`.
-- **Покрытие**: parser 54.1%, service 37.2%, geospatial 61.3%, jwt 0%.
+- **Текущая ветка**: `refactor/parser`.
+- **Покрытие**: parser 61.7%, service 37.2%, geospatial 61.3%, jwt 0%.
 - **Docker**: Не требуется для unit-тестов.
-- **Последний коммит**: `[spatial] Add comprehensive unit tests for geospatial package (mapmatching, mvt, geometry)`
+- **Последний коммит**: `[parser] Add edge case tests and fix nil ParsedActivity handling`
 
 ## Выполненная работа
 
@@ -75,4 +74,12 @@ Redis (кэширование MVT-тайлов, rate-limiting)
 - Добавлены тесты для `mvt.go` (15 тестов)
 - Добавлены тесты для `geometry.go` (3 теста)
 - Покрытие `pkg/geospatial` увеличено с 0% до 61.3%
+- Все тесты проходят
+
+### 2026-04-01: Тесты для pkg/parser
+- Добавлены edge case тесты для GPX (invalid coordinates, elevation, time, empty file, multiple tracks)
+- Добавлены edge case тесты для TCX (empty file, missing position, invalid start time, power extensions)
+- Добавлены тесты для ConvertToActivity (nil ParsedActivity, invalid user ID, elevation calculation)
+- Исправлен баг: `ConvertToActivity` теперь проверяет `parsed` на nil
+- Покрытие `pkg/parser` увеличено с 54.1% до 61.7%
 - Все тесты проходят

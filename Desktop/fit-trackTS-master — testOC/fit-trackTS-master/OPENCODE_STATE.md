@@ -1,0 +1,69 @@
+# OPENCODE_STATE.md
+
+## Карта сервисов и связей
+
+```
+Frontend (React + TypeScript)
+    ↓ REST API
+Backend (Go 1.22 + Gin)
+    ↓
+Handler → Service → Repository → Domain
+    ↓
+PostgreSQL 16 + PostGIS 3.4 + pgRouting 4.0.x
+    ↓
+Redis (кэширование MVT-тайлов, rate-limiting)
+```
+
+### Цепочка Parser → Map-matching → popularity_score:
+
+1. **Parser** (`pkg/parser/`): Парсит файлы FIT/GPX/TCX → `ParsedActivity` с точками, высотой, метриками.
+2. **ActivityService** (`internal/service/activity_service.go`): Загружает файл, парсит, конвертирует в `Activity`, сохраняет геометрию через `ST_MakeLine`.
+3. **MapMatchingService** (`internal/service/mapmatching_service.go`): После сохранения активности запускает map matching:
+   - Берет точки из `ParsedActivity.Points`
+   - Ищет ближайшие ребра через `routingRepo.GetEdgesNear` (PostGIS `ST_DWithin`)
+   - Привязывает точки к ребрам (алгоритм перпендикулярной проекции в `pkg/geospatial/mapmatching.go`)
+   - Обновляет `popularity_score` через `IncrementPopularityScoreBatch` (атомарно на уровне БД)
+4. **RoutingRepository** (`internal/repository/routing_repository.go`): Реализует запросы к БД, включая обновление `popularity_score`.
+
+## Подробное описание текущей цепочки Parser → Map-matching → popularity_score
+
+### 1. Парсинг (Parser)
+- **FIT**: `pkg/parser/fit.go` — использует `github.com/tormoder/fit`, конвертирует semicircles в градусы.
+- **GPX**: `pkg/parser/gpx.go` — парсит XML, извлекает точки, высоту, пульс.
+- **TCX**: `pkg/parser/tcx.go` — парсит XML, извлекает точки, дистанцию, пульс.
+- **Общая логика**: `parser.go` — фабрика парсеров, `ConvertToActivity` вычисляет дистанцию, набор высоты, среднюю скорость.
+
+### 2. Map Matching
+- **Алгоритм**: `pkg/geospatial/mapmatching.go` — перпендикулярная проекция (без HMM).
+- **Сервис**: `internal/service/mapmatching_service.go` — оркестрирует процесс:
+  - `MatchActivityGeometry`: обрабатывает все точки, группирует в сегменты.
+  - `matchSinglePoint`: **ЗАГЛУШКА** — не реализован поиск ближайшего ребра и проекция.
+  - `UpdateEdgePopularityFromMatching`: вызывает `IncrementPopularityScoreBatch`.
+
+### 3. Popularity Score
+- **Обновление**: `IncrementPopularityScoreBatch` в репозитории — атомарный UPDATE.
+- **Использование**: Heatmap, MVT-тайлы, hot edges.
+
+## Текущий техдолг
+
+1. **Map matching не работает**: `matchSinglePoint` — заглушка, не реализован поиск ближайшего ребра и проекция.
+2. **Нет тестов для `pkg/geospatial`**: Покрытие 0%.
+3. **Низкое покрытие parser**: 54.1%, нужно дополнить тесты.
+4. **Низкое покрытие service**: 37.2%, нужно дополнить тесты.
+5. **MVT-кодирование упрощено**: `EncodeGeoFeature` — заглушка, не полная спецификация MVT.
+6. **Нет интеграционных тестов без Docker**: Тесты с testcontainers требуют Docker.
+
+## Глобальный план (Топ-5 приоритетных модулей)
+
+1. **pkg/geospatial** (mapmatching.go, mvt.go, geometry.go) — нулевое покрытие, нужно написать тесты.
+2. **pkg/parser** — покрытие 54.1%, нужно дополнить тесты.
+3. **internal/service/mapmatching_service.go** — нужно реализовать `matchSinglePoint`.
+4. **internal/service/activity_service.go** — покрытие 37.2%, нужно дополнить тесты.
+5. **internal/repository/routing_repository.go** — проверить реализацию `IncrementPopularityScoreBatch`.
+
+## Статус
+
+- **Git LF**: Настроен (`core.autocrlf false`, `core.eol lf`).
+- **Текущая ветка**: main (необходимо создать `refactor/geospatial`).
+- **Покрытие**: parser 54.1%, service 37.2%, geospatial 0%, jwt 0%.
+- **Docker**: Не требуется для unit-тестов.

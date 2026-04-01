@@ -1,0 +1,60 @@
+# Go
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+go.work
+backend/bin/
+backend/vendor/
+
+# Node
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.log
+osm_import.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.pid
+
+# Data
+data/osm/*.osm
+data/osm/*.pbf
+data/uploads/*
+!data/uploads/.gitkeep
+
+# Local debug artifacts
+tile*.mvt
+headers*.txt
+
+# Testing
+coverage/
+*.coverprofile
+
+# Build
+dist/
+build/

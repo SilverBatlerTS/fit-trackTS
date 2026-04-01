@@ -108,19 +108,26 @@ func TestCalculateDistance(t *testing.T) {
 	}
 }
 
-func TestConvertPointsToPostGISLineString(t *testing.T) {
-	t.Run("insufficient points", func(t *testing.T) {
-		_, err := ConvertPointsToPostGISLineString([]Point{{Lon: 0, Lat: 0}})
-		assert.Error(t, err)
-	})
+func TestPointIsValid(t *testing.T) {
+	tests := []struct {
+		name     string
+		point    Point
+		expected bool
+	}{
+		{"valid zero", Point{0, 0}, true},
+		{"valid positive", Point{90, 45}, true},
+		{"valid negative", Point{-90, -45}, true},
+		{"valid max", Point{180, 90}, true},
+		{"valid min", Point{-180, -90}, true},
+		{"invalid lon high", Point{181, 0}, false},
+		{"invalid lon low", Point{-181, 0}, false},
+		{"invalid lat high", Point{0, 91}, false},
+		{"invalid lat low", Point{0, -91}, false},
+	}
 
-	t.Run("two points", func(t *testing.T) {
-		points := []Point{
-			{Lon: 0, Lat: 0},
-			{Lon: 1, Lat: 1},
-		}
-		data, err := ConvertPointsToPostGISLineString(points)
-		assert.NoError(t, err)
-		assert.NotNil(t, data)
-	})
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.expected, tt.point.IsValid())
+		})
+	}
 }

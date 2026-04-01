@@ -53,6 +53,40 @@
 - Тесты для всех функций пакета jwt
 - Покрытие увеличено с 0% до 90.5%
 
+### 7. internal/repository/routing_repository.go
+**Удалено:**
+- Дублирующая функция `lonLatToTileCoord` (заменена на `geospatial.LngLatToTileCoord`)
+
+### 8. internal/handler/routing_handler.go
+**Удалено:**
+- Дублирующая функция `isValidLngLat` (заменена на `geospatial.Point.IsValid()`)
+
+### 9. internal/handler/heatmap_handler.go
+**Удалено:**
+- Мертвый код: отладочный эндпоинт `DebugGenerateTestData`
+
+### 10. cmd/api/main.go
+**Удалено:**
+- Маршрут `/debug/generate-test-data`
+
+## Просмотр всех файлов проекта
+
+| Директория | Статус | Проблемы |
+|------------|--------|----------|
+| pkg/geospatial/ | ✅ Отрефакторено | Нет |
+| pkg/parser/ | ✅ Отрефакторено | Нет |
+| pkg/jwt/ | ✅ Отрефакторено | Нет |
+| internal/domain/ | ✅ Проверено | Нет |
+| internal/handler/ | ✅ Отрефакторено | Устранено дублирование |
+| internal/repository/ | ✅ Отрефакторено | Устранено дублирование |
+| internal/service/ | ✅ Проверено | Нет |
+| internal/middleware/ | ✅ Проверено | Нет |
+| internal/config/ | ✅ Проверено | Нет |
+| cmd/api/ | ✅ Отрефакторено | Удален мертвый код |
+| cmd/debug-fit/ | ✅ Проверено | Hardcoded путь (dev tool) |
+| cmd/upload-fit-cli/ | ✅ Проверено | Нет |
+| cmd/upload-test/ | ✅ Проверено | Hardcoded путь (dev tool) |
+
 ## Статистика покрытия
 
 | Пакет | До | После |
@@ -66,12 +100,11 @@
 1. `[spatial] Refactor geospatial: remove dead code, unify haversine, add Point.IsValid()`
 2. `[spatial] Add tests for geometry_sql.go and mvt_encode.go`
 3. `[jwt] Add comprehensive unit tests (coverage 0% → 90.5%)`
+4. `[refactor] Remove duplicate code and dead code from routing, handler, heatmap`
 
 ## Следующие шаги
 - [x] Рефакторинг pkg/jwt (покрытие 90.5%)
-- [ ] Рефакторинг internal/service (покрытие 37.2%)
-- [ ] Рефакторинг internal/repository
-- [ ] Рефакторинг internal/handler
-- [ ] Рефакторинг internal/middleware
-- [ ] Рефакторинг internal/domain
-- [ ] Рефакторинг cmd/
+- [x] Устранение дублирования кода в routing_repository и routing_handler
+- [x] Удаление мертвого кода в heatmap_handler
+- [ ] Повышение покрытия internal/service (сейчас 37.2%)
+- [ ] Повышение покрытия internal/repository (интеграционные тесты требуют Docker)

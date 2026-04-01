@@ -47,23 +47,32 @@ Redis (кэширование MVT-тайлов, rate-limiting)
 ## Текущий техдолг
 
 1. **Map matching не работает**: `matchSinglePoint` — заглушка, не реализован поиск ближайшего ребра и проекция.
-2. **Нет тестов для `pkg/geospatial`**: Покрытие 0%.
-3. **Низкое покрытие parser**: 54.1%, нужно дополнить тесты.
-4. **Низкое покрытие service**: 37.2%, нужно дополнить тесты.
-5. **MVT-кодирование упрощено**: `EncodeGeoFeature` — заглушка, не полная спецификация MVT.
-6. **Нет интеграционных тестов без Docker**: Тесты с testcontainers требуют Docker.
+2. **Низкое покрытие parser**: 54.1%, нужно дополнить тесты.
+3. **Низкое покрытие service**: 37.2%, нужно дополнить тесты.
+4. **MVT-кодирование упрощено**: `EncodeGeoFeature` — заглушка, не полная спецификация MVT.
+5. **Нет интеграционных тестов без Docker**: Тесты с testcontainers требуют Docker.
 
 ## Глобальный план (Топ-5 приоритетных модулей)
 
-1. **pkg/geospatial** (mapmatching.go, mvt.go, geometry.go) — нулевое покрытие, нужно написать тесты.
-2. **pkg/parser** — покрытие 54.1%, нужно дополнить тесты.
-3. **internal/service/mapmatching_service.go** — нужно реализовать `matchSinglePoint`.
-4. **internal/service/activity_service.go** — покрытие 37.2%, нужно дополнить тесты.
-5. **internal/repository/routing_repository.go** — проверить реализацию `IncrementPopularityScoreBatch`.
+1. **pkg/parser** — покрытие 54.1%, нужно дополнить тесты.
+2. **internal/service/mapmatching_service.go** — нужно реализовать `matchSinglePoint`.
+3. **internal/service/activity_service.go** — покрытие 37.2%, нужно дополнить тесты.
+4. **internal/repository/routing_repository.go** — проверить реализацию `IncrementPopularityScoreBatch`.
+5. **pkg/jwt** — покрытие 0%, нужно написать тесты.
 
 ## Статус
 
 - **Git LF**: Настроен (`core.autocrlf false`, `core.eol lf`).
-- **Текущая ветка**: main (необходимо создать `refactor/geospatial`).
-- **Покрытие**: parser 54.1%, service 37.2%, geospatial 0%, jwt 0%.
+- **Текущая ветка**: `refactor/geospatial`.
+- **Покрытие**: parser 54.1%, service 37.2%, geospatial 61.3%, jwt 0%.
 - **Docker**: Не требуется для unit-тестов.
+- **Последний коммит**: `[spatial] Add comprehensive unit tests for geospatial package (mapmatching, mvt, geometry)`
+
+## Выполненная работа
+
+### 2026-04-01: Тесты для pkg/geospatial
+- Добавлены тесты для `mapmatching.go` (12 тестов)
+- Добавлены тесты для `mvt.go` (15 тестов)
+- Добавлены тесты для `geometry.go` (3 теста)
+- Покрытие `pkg/geospatial` увеличено с 0% до 61.3%
+- Все тесты проходят
